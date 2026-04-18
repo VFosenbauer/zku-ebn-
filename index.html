@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulačka</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh; background: #1a1a2e; font-family: sans-serif;
+    }
+    .calc {
+      background: #16213e; border-radius: 16px; padding: 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5); width: 280px;
+    }
+    .display {
+      background: #0f3460; border-radius: 8px; padding: 16px;
+      text-align: right; margin-bottom: 16px; min-height: 72px;
+    }
+    .display .expr { color: #a0a0c0; font-size: 14px; min-height: 20px; }
+    .display .result { color: #fff; font-size: 32px; word-break: break-all; }
+    .buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    button {
+      padding: 18px; border: none; border-radius: 8px; font-size: 18px;
+      cursor: pointer; transition: opacity 0.1s;
+    }
+    button:active { opacity: 0.7; }
+    .btn-num  { background: #1a1a4e; color: #fff; }
+    .btn-op   { background: #e94560; color: #fff; }
+    .btn-eq   { background: #0f3460; color: #fff; grid-column: span 2; }
+    .btn-clr  { background: #533483; color: #fff; }
+    .btn-zero { grid-column: span 2; }
+  </style>
+</head>
+<body>
+<div class="calc">
+  <div class="display">
+    <div class="expr" id="expr"></div>
+    <div class="result" id="result">0</div>
+  </div>
+  <div class="buttons">
+    <button class="btn-clr" onclick="clear_()">C</button>
+    <button class="btn-clr" onclick="back()">⌫</button>
+    <button class="btn-op"  onclick="op('%')">%</button>
+    <button class="btn-op"  onclick="op('/')">÷</button>
+
+    <button class="btn-num" onclick="num('7')">7</button>
+    <button class="btn-num" onclick="num('8')">8</button>
+    <button class="btn-num" onclick="num('9')">9</button>
+    <button class="btn-op"  onclick="op('*')">×</button>
+
+    <button class="btn-num" onclick="num('4')">4</button>
+    <button class="btn-num" onclick="num('5')">5</button>
+    <button class="btn-num" onclick="num('6')">6</button>
+    <button class="btn-op"  onclick="op('-')">−</button>
+
+    <button class="btn-num" onclick="num('1')">1</button>
+    <button class="btn-num" onclick="num('2')">2</button>
+    <button class="btn-num" onclick="num('3')">3</button>
+    <button class="btn-op"  onclick="op('+')">+</button>
+
+    <button class="btn-num btn-zero" onclick="num('0')">0</button>
+    <button class="btn-num" onclick="dot()">.</button>
+    <button class="btn-eq"  onclick="eq()">=</button>
+  </div>
+</div>
+<script>
+  let expr = '', current = '0', justEvaled = false;
+
+  const show = () => {
+    document.getElementById('expr').textContent = expr;
+    document.getElementById('result').textContent = current;
+  };
+
+  function num(d) {
+    if (justEvaled) { expr = ''; justEvaled = false; }
+    current = current === '0' ? d : current + d;
+    show();
+  }
+  function dot() {
+    if (!current.includes('.')) { current += '.'; show(); }
+  }
+  function op(o) {
+    justEvaled = false;
+    expr = (expr ? expr : current) + ' ' + o + ' ';
+    current = '0';
+    show();
+  }
+  function eq() {
+    if (!expr) return;
+    const full = expr + current;
+    try {
+      const r = Function('"use strict"; return (' + full + ')')();
+      expr = full + ' =';
+      current = String(parseFloat(r.toFixed(10)));
+    } catch { current = 'Chyba'; }
+    justEvaled = true;
+    show();
+  }
+  function back() {
+    current = current.length > 1 ? current.slice(0, -1) : '0';
+    show();
+  }
+  function clear_() { expr = ''; current = '0'; justEvaled = false; show(); }
+
+  document.addEventListener('keydown', e => {
+    if ('0123456789'.includes(e.key)) num(e.key);
+    else if (e.key === '.') dot();
+    else if (['+','-','*','/','%'].includes(e.key)) op(e.key);
+    else if (e.key === 'Enter' || e.key === '=') eq();
+    else if (e.key === 'Backspace') back();
+    else if (e.key === 'Escape') clear_();
+  });
+</script>
+</body>
+</html>
